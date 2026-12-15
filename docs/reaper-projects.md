@@ -12,7 +12,7 @@ The script needs `plugin-state.RPP` beside it as the source of plugin state. Set
 | Profile | Inputs → outputs | Status |
 | --- | --- | --- |
 | `1ch` | 1 → 1 | Single mono path |
-| `2ch` | 1–2 → 1–2 | Tested on Scarlett Solo 3rd Gen and UMC202HD |
+| `2ch` | 1–2 → 1–2 | Tested on UMC202HD |
 | `4ch` | 1–4 → 1–4 | Tested on EVO8 |
 | `cq12t-5ch` | 6–10 → 1–5 | Tested on CQ12T |
 | `8ch` | 1–8 → 1–8 | Prepared for SQ, QU, and AES67; eight-mono operation unvalidated |
