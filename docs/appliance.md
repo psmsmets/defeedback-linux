@@ -1,16 +1,15 @@
 # Headless operation and appliance settings
 
-The goal is headless operation with audio settings selected at boot for the connected USB interface or AES67 on the second NIC. USB selection is implemented; automatic AES67 startup remains planned. A graphical Plasma session is still required. Boot without a monitor has been validated on the reference Beelink. De-Feedback activation and EVO8 appliance autostart with four mono instances have been confirmed; see [validation status](overview.md#validation-status).
+The Beelink can boot without a monitor. REAPER still needs a graphical Plasma session. USB selection is automatic. AES67 services require manual startup.
 
-Installation and boot startup are separate steps. First run `bash setup-defeedback.sh` from the Linux bundle directory. After installation, optionally enable desktop autologin and REAPER autostart:
+Run setup from the Plasma account that should log in automatically. **Anyone with physical access can use this desktop after boot.**
 
-```bash
-defeedback-linux appliance setup
-```
+- For a new installation, run `bash setup-defeedback.sh --appliance` from the Linux bundle directory.
+- For an existing installation, run `defeedback-linux appliance setup` to enable or reapply the profile.
 
-For a new workstation, `bash setup-defeedback.sh --appliance` installs De-Feedback and configures startup in one step. The interactive installer offers this step at the end, defaulting to no. Noninteractive setup only prints the next steps unless `--appliance` is supplied. Use `--no-appliance` to skip the question. Existing startup configuration is kept and is not disabled by that flag. Updates do not enable appliance settings. An existing installation can run `defeedback-linux appliance setup` directly. Use the account that should log in automatically, from its Ubuntu Studio Plasma desktop. Anyone with physical access can use this desktop after boot.
+Interactive installation offers autostart at the end (default **no**). Use `--no-appliance` to skip the prompt. Noninteractive installation requires `--appliance` to enable autostart. Updates leave startup settings unchanged.
 
-SDDM signs in to the current Plasma session type at boot. The systemd user service waits three seconds and calls the same hardware-aware launcher as the desktop shortcut. The launcher waits up to ten seconds for a recognized USB capture/playback device, selects its ALSA preferences, and creates or reopens its mono project. A graphical user session is still required for REAPER and the plugin; startup runs without interaction after automatic login. See [automatic USB startup](setup.md#automatic-usb-startup).
+SDDM signs in to the current Plasma session type at boot. The systemd user service waits three seconds and calls the same hardware-aware launcher as the desktop shortcut. The launcher waits up to ten seconds for a recognized USB capture/playback device, selects its ALSA preferences, and creates or reopens its mono project. See [automatic USB startup](setup.md#automatic-usb-startup).
 
 If the installer finds an existing REAPER user-service file, it keeps that setup and skips the question. Run `defeedback-linux appliance setup` explicitly to enable or reapply the full profile.
 

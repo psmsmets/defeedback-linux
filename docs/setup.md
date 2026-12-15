@@ -37,11 +37,9 @@ Connect the Scarlett and turn off **Direct Monitor**. Open REAPER from the appli
 
 The automatic launcher reapplies these ALSA settings on each launch. Check the active audio format in REAPER. For a manual buffer test, keep REAPER open while changing the setting; the next automatic launch restores 64 samples. [REAPER User Guide](https://dlx.reaper.fm/userguide/html/)
 
-The Scarlett Solo 3rd Gen measured **8.1 ms round-trip latency with De-Feedback active**. See [the measurement setup](overview.md#measure-stability-and-latency).
-
 If De-Feedback is not found, scan `~/.vst3` under **Plug-ins → VST**. Use the generated mono project, bypass its FX for the initial routing check, then enable De-Feedback.
 
-See [test hardware and validation status](overview.md#validation-status) for confirmed channel counts. The common USB configuration is **48 kHz, 24-bit, 64 samples, and 3 periods**; the UMC202HD uses **96 kHz / 64 samples** with the remaining settings unchanged. CQ12T uses five tested paths, inputs **6–10 → outputs 1–5**; see [console routing](reaper-projects.md#cq-signal-flow-and-channel-mapping).
+Compare your results with the [USB validation table](overview.md#validation-status). For other interfaces, check the [startup profiles and channel mappings](#automatic-usb-startup).
 
 ## Mono routing templates
 
