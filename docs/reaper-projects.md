@@ -18,7 +18,7 @@ The script needs `plugin-state.RPP` beside it as the source of plugin state. Set
 | `8ch` | 1–8 → 1–8 | Prepared for SQ, QU, and AES67; eight-mono operation unvalidated |
 | `cq18t-8ch` / `cq20b-8ch` | 9–16 → 1–8 | Hardware validation pending |
 
-Each path has one De-Feedback instance, explicitly checked for one input and one output, and one mono hardware send. Master sends are disabled. Tracks start **unmuted, with monitoring and FX enabled**. Keep console inserts bypassed until routing is verified; bypass FX for baseline latency measurements. The project rate is 48000 Hz. Audio-device selection and console/network patching are separate from the template.
+Each path has one De-Feedback instance, explicitly checked for one input and one output, and one mono hardware send. Master sends are disabled. Tracks start **unmuted, with monitoring and FX enabled**. Keep console inserts bypassed until routing is verified; bypass FX for baseline latency measurements. The project rate is 48000 Hz, or 96000 Hz for automatic UMC202HD projects. The launcher reapplies the UMC202HD rate when reopening a saved project. Audio-device selection and console/network patching are separate from the template.
 
 The upper limit is **eight mono paths**; see [validation status](overview.md#validation-status) for tested capacity.
 
@@ -60,4 +60,4 @@ defeedback-linux audio ini --device hw:EVO8 --inputs 4 --outputs 4
 defeedback-linux audio ini --device hw:CQ12T --inputs 12 --outputs 12
 ```
 
-These counts describe hardware capture/playback ports, not plugin instances; CQ12T still uses five mono paths. Offline generation does not verify hardware capabilities. Output is a clean INI using the common ALSA settings, without personal preferences or history. Redirect stdout to save it; errors go to stderr. From an uninstalled bundle, use `./defeedback-linux audio ini` with the same options. AES67 uses the separate [PipeWire/JACK setup](aes67.md).
+These counts describe hardware capture/playback ports, not plugin instances; CQ12T still uses five mono paths. Offline generation does not verify hardware capabilities. Output is a clean INI using the device profile (UMC202HD: 96000 Hz; other USB devices: 48000 Hz; all: 64 samples, 24-bit, three periods), without personal preferences or history. Redirect stdout to save it; errors go to stderr. From an uninstalled bundle, use `./defeedback-linux audio ini` with the same options. AES67 uses the separate [PipeWire/JACK setup](aes67.md).

@@ -171,6 +171,28 @@ class Commands(unittest.TestCase):
             self.assertIn('Selected hw:EVO8 (evo8): 4 mono paths', output.getvalue())
             launch.assert_not_called()
 
+    def test_umc_rate_in_seeded_and_offline_ini(self):
+        with tempfile.TemporaryDirectory() as directory:
+            seed = Path(directory) / 'seed.ini'
+            seed.write_text('[reaper]\nlinux_audio_srate=48000\nprojsrate=48000\ncustom_setting=keep\n')
+            for card in (dict(id='U192k', family='behringer', inputs=2, outputs=2),
+                         dict(id='U192k_1', inputs=2, outputs=2)):
+                with self.subTest(card=card):
+                    config = launcher.ini_config(card, seed)['reaper']
+                    self.assertEqual(config['linux_audio_srate'], '96000')
+                    self.assertEqual(config['projsrate'], '96000')
+                    self.assertEqual(config['custom_setting'], 'keep')
+                    for key, value in dict(linux_audio_bsize='64', linux_audio_bits='24',
+                                           linux_audio_bufs='3', alsa_rtprio='50').items():
+                        self.assertEqual(config[key], value)
+            result = subprocess.run([sys.executable, str(BUNDLE / 'defeedback-linux'),
+                                     'audio', 'ini', '--device', 'hw:U192k',
+                                     '--inputs', '2', '--outputs', '2'],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('linux_audio_srate=96000', result.stdout)
+            self.assertEqual(result.stderr, '')
+
     def test_installation_and_rollback(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(Path, 'home', return_value=Path(directory)):
             home = Path(directory)
