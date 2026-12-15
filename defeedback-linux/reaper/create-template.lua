@@ -2,6 +2,8 @@
 local r = reaper
 local title = "De-Feedback template"
 local automatic = os.getenv("DEFEEDBACK_TEMPLATE_PROFILE") == "automatic"
+local requested_rate = automatic and tonumber(os.getenv("DEFEEDBACK_TEMPLATE_SAMPLE_RATE"))
+local sample_rate = requested_rate or 48000
 local function report(message)
     if automatic then
         local path = os.getenv("DEFEEDBACK_TEMPLATE_OUTPUT")
@@ -104,6 +106,10 @@ if r.file_exists(output_path) and automatic then
         end
         report("ERROR: Saved project failed mono validation; tracks muted. Move the saved project to regenerate it.")
     else
+        if requested_rate then
+            r.GetSetProjectInfo(0, "PROJECT_SRATE", sample_rate, true)
+            r.GetSetProjectInfo(0, "PROJECT_SRATE_USE", 1, true)
+        end
         report("Opened saved mono project: " .. output_path)
     end
     return
@@ -180,7 +186,7 @@ if not success then
     return
 end
 
-r.GetSetProjectInfo(0, "PROJECT_SRATE", 48000, true)
+r.GetSetProjectInfo(0, "PROJECT_SRATE", sample_rate, true)
 r.GetSetProjectInfo(0, "PROJECT_SRATE_USE", 1, true)
 -- Block size, bit depth, and periods belong to the device INI profile.
 r.RecursiveCreateDirectory(output_path:match("^(.*)[/\\]"), 0)
@@ -190,5 +196,5 @@ if not r.file_exists(output_path) then
     return
 end
 report("Saved " .. output_path .. "\nMono plugin buses and routing were checked. " ..
-    "Verify 48 kHz, 24-bit, 64 samples, and 3 periods in the ALSA device settings. " ..
+    "Verify " .. (sample_rate / 1000) .. " kHz, 24-bit, 64 samples, and 3 periods in the ALSA device settings. " ..
     "Eight-mono performance still requires a hardware test.")

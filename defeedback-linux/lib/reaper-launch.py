@@ -95,6 +95,12 @@ def routing(card, requested_count):
     return count, first_input
 
 
+def sample_rate(card):
+    # Offline INI generation supplies the ALSA ID without a detected family.
+    return '96000' if (card.get('family') == 'behringer'
+                       or card['id'].lower().startswith('u192k')) else '48000'
+
+
 def ini_config(card, seed=None):
     parser = configparser.ConfigParser(interpolation=None, strict=False)
     parser.optionxform = str
@@ -105,11 +111,13 @@ def ini_config(card, seed=None):
     section = parser['reaper']
     defaults = {
         'linux_auto_pasuspend': '1', 'linux_disable_pm': '1', 'linux_mlockall': '0',
-        'projsmpterateuseproj': '1', 'projsrate': '48000',
+        'projsmpterateuseproj': '1', 'projsrate': sample_rate(card),
         'vstpath': '~/.vst;~/.vst3', 'workthreads': '4',
     }
     for key, value in defaults.items():
         section.setdefault(key, value)
+    if sample_rate(card) == '96000':
+        section['projsrate'] = '96000'
     # Prevent captured machine-specific projects from being restored at startup.
     for key in list(section):
         if key in ('lastproject', 'lastprojuiref') or key.startswith('projecttab'):
@@ -118,7 +126,7 @@ def ini_config(card, seed=None):
         'alsa_indev': 'hw:' + card['id'], 'alsa_outdev': 'hw:' + card['id'],
         'alsa_rtprio': '50', 'linux_audio_mode': '1',
         'linux_audio_bits': '24', 'linux_audio_bsize': '64', 'linux_audio_bufs': '3',
-        'linux_audio_srate': '48000', 'linux_audio_srateor': '0',
+        'linux_audio_srate': sample_rate(card), 'linux_audio_srateor': '0',
         'linux_audio_nch_in': str(card['inputs']),
         'linux_audio_nch_out': str(card['outputs']), 'projecttabs': '0',
     })
@@ -193,6 +201,7 @@ def main():
                 logger.info('De-Feedback REAPER is already running.')
                 return 0
             environment = os.environ.copy()
+            environment.pop('DEFEEDBACK_TEMPLATE_SAMPLE_RATE', None)
             selected_id = None
             if args.debug:
                 debug_snapshot(session)
@@ -239,12 +248,13 @@ def main():
                     environment['DEFEEDBACK_TRANSPORT'] = 'usb'
                     selected_id = card['id']
                     count, first_input = routing(card, args.channels)
-                    logger.info('Selected hw:%s (%s), %s mono paths, inputs %s–%s to outputs 1–%s; 48000 Hz, 24-bit, 64 samples, 3 periods.',
-                                 card['id'], card['family'], count, first_input, first_input + count - 1, count)
+                    rate = sample_rate(card)
+                    logger.info('Selected hw:%s (%s), %s mono paths, inputs %s–%s to outputs 1–%s; %s Hz, 24-bit, 64 samples, 3 periods.',
+                                 card['id'], card['family'], count, first_input, first_input + count - 1, count, rate)
                     if args.detect:
                         print(('Selected hw:%s (%s): %s mono paths, inputs %s–%s to outputs 1–%s; '
-                               '48000 Hz, 24-bit, 64 samples, 3 periods.') %
-                              (card['id'], card['family'], count, first_input, first_input + count - 1, count))
+                               '%s Hz, 24-bit, 64 samples, 3 periods.') %
+                              (card['id'], card['family'], count, first_input, first_input + count - 1, count, rate))
                         return 0
                     resource = Path(os.environ.get('XDG_CONFIG_HOME', home / '.config')) / 'REAPER'
                     source = app / 'reaper'
@@ -253,6 +263,8 @@ def main():
                     ini = resource / ('reaper-defeedback-' + safe_id + '.ini')
                     prepare_ini(ini, seed, card)
                     if not reaper_args:
+                        if rate == '96000':
+                            environment['DEFEEDBACK_TEMPLATE_SAMPLE_RATE'] = rate
                         project = state / ('defeedback-' + safe_id + '-' + str(count) + 'ch.RPP')
                         environment.update(DEFEEDBACK_TEMPLATE_PROFILE='automatic',
                                            DEFEEDBACK_TEMPLATE_CHANNELS=str(count),

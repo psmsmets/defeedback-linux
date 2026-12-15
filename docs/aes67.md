@@ -113,7 +113,7 @@ PTP and audio helpers remain foreground commands, not automatic services. Start 
 
 ## Latency budget and tuning
 
-The [USB measurement summary](overview.md#reported-results) separates confirmed round-trip results from the unmeasured 32-sample Behringer estimate. Lower AES67 latency is a theoretical tuning goal, not an established result. Validate the complete loop and compare measured bypass and active-plugin paths before claiming an improvement over USB.
+The [USB measurement summary](overview.md#reported-results) includes measured UMC202HD bypass and active-plugin round-trip delays at 48 and 96 kHz. Lower AES67 latency is a theoretical tuning goal, not an established result. Validate the complete loop and compare measured bypass and active-plugin paths before claiming an improvement over USB.
 
 The current backend is PipeWire AES67 with a JACK client interface for REAPER, not `aes67-linux-daemon` with a RAVENNA ALSA driver. The latter project's PulseAudio restrictions do not describe this backend. Keep `pipewire-pulse` available for desktop compatibility; it is not in the REAPER/JACK signal path.
 

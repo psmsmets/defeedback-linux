@@ -395,7 +395,7 @@ else
 fi
 
 printf '\nOpen REAPER from the desktop, applications menu, or run defeedback-linux in a new terminal.\n'
-printf '%s\n' 'The launcher detects supported USB devices and applies 48000 Hz, 64 samples, 24-bit, and 3 periods.' \
+printf '%s\n' 'The launcher detects supported USB devices and applies 48000 Hz (96000 Hz for UMC202HD), 64 samples, 24-bit, and 3 periods.' \
     'It creates the mono routing project on first launch and reopens it on later launches.' \
     'To activate De-Feedback, open its FX window, click UI, then Options > License Management.' \
     'Run defeedback-linux run --detect to inspect device selection. If De-Feedback is missing, scan ~/.vst3 in REAPER.'

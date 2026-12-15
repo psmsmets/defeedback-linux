@@ -106,6 +106,29 @@ class Startup(unittest.TestCase):
         self.assertEqual(run.call_args.args[2]['DEFEEDBACK_TEMPLATE_CHANNELS'], '4')
         self.assertFalse(self.launch([], ['--device', 'cq']).called)
 
+    def test_umc_uses_96k_without_changing_other_profiles(self):
+        for identifier, family in [('U192k', 'behringer'), ('EVO8', 'evo8'),
+                                   ('Scarlett', 'focusrite'), ('SQ', 'sq'),
+                                   ('CQ12T', 'cq'), ('QU', 'qu')]:
+            with self.subTest(family=family):
+                card = dict(id=identifier, family=family, inputs=12, outputs=12)
+                run = self.launch([card])
+                command, _, environment = run.call_args.args
+                ini = launcher.ini_config(card)['reaper']
+                expected = '96000' if family == 'behringer' else '48000'
+                self.assertEqual(ini['linux_audio_srate'], expected)
+                self.assertIn('linux_audio_srate=' + expected,
+                              Path(command[command.index('-cfgfile') + 1]).read_text())
+                if family == 'behringer':
+                    self.assertEqual(environment['DEFEEDBACK_TEMPLATE_SAMPLE_RATE'], expected)
+                    self.assertEqual(environment['DEFEEDBACK_TEMPLATE_CHANNELS'], '2')
+                else:
+                    self.assertNotIn('DEFEEDBACK_TEMPLATE_SAMPLE_RATE', environment)
+                with patch.object(launcher, 'detect_cards', return_value=[card]), \
+                        patch('sys.argv', ['reaper', '--detect']), contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(launcher.main(), 0)
+                    self.assertIn(expected + ' Hz, 24-bit, 64 samples, 3 periods.', output.getvalue())
+
     def test_reject_alsa_and_invalid_config(self):
         self.seed.write_text('[reaper]\nlinux_audio_mode=1\n')
         with self.assertRaisesRegex(RuntimeError, 'ALSA'):

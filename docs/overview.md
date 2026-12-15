@@ -52,16 +52,25 @@ Copy the [Linux bundle](../defeedback-linux/) to Ubuntu Studio and follow [setup
 
 ### Reported results
 
-The operator reported these results on **25 November 2026**, using the Intel N100 reference system with native Linux REAPER. Sample rate and buffer size below are **ALSA settings**, not De-Feedback settings. Measured round-trip values include active De-Feedback processing.
+The operator reported these results on **25 November 2026**, using the Intel N100 reference system with native Linux REAPER. Sample rate and buffer size below are **ALSA settings**, not De-Feedback settings. The first table includes active De-Feedback processing; the later UMC202HD measurements distinguish bypass and active plugins.
 
 | USB device | ALSA sample rate / buffer | Result | Validation status |
 | --- | --- | --- | --- |
 | Focusrite Scarlett Solo 3rd Gen | 48 kHz / 64 samples | 8.1 ms round trip | Measured |
 | Allen & Heath CQ12T | 48 kHz / 64 samples | 8.1 ms round trip | Measured; five mono instances reported running smoothly |
 | Audient EVO8 | 48 kHz / 64 samples | 8.1 ms round trip | Measured; four-mono operation documented above |
-| Behringer U-PHORIA UMC202HD | 48 kHz / 32 samples | Approximately 5.6 ms expected | Stable operation reported at 32 samples; round-trip latency still needs measurement |
 
-The UMC202HD is the only tested interface reported stable at **32 samples** so far. Its **5.6 ms** figure is an estimate, not a measured result. Keep **64 samples** as the common USB launcher default; these observations do not change the installed profiles. A manual buffer change in REAPER lasts for that session; the automatic launcher reapplies its defaults on the next launch.
+On **15 December 2026**, the operator reported these measured round-trip delays for the **Behringer U-PHORIA UMC202HD**:
+
+| ALSA sample rate / buffer | Plugins bypassed | Plugins active |
+| --- | --- | --- |
+| 48 kHz / 64 samples | 10.88 ms | 10.88 ms |
+| 48 kHz / 32 samples | 7.73 ms | 9.42 ms |
+| 96 kHz / 64 samples | 6.34 ms | 7.43 ms |
+
+The UMC202HD profile now uses **96 kHz / 64 samples**, with 24-bit audio and three periods unchanged. The operator is testing this configuration; sustained stability still needs confirmation. These measurements replace the earlier 5.6 ms estimate. The complete route adds delay beyond the audio block duration; the source of the remaining delay has not been isolated.
+
+The EVO8 is useful for testing and measurement, but its measured latency makes it a poor choice for live low-latency processing in this setup. Other USB profiles retain **48 kHz / 64 samples**. A manual buffer change in REAPER lasts for that session; the automatic launcher reapplies the device profile on the next launch.
 
 The original Scarlett measurement used a **MacBook with M1 Pro**, an **Audient EVO8**, and **Open Sound Meter v1.55**, deriving an impulse response from pink noise. The operator subsequently confirmed the same measured latency with CQ12T and EVO8 as the Linux USB device. Those later reports do not establish a common maximum channel count or a sustained stability duration for every interface.
 
