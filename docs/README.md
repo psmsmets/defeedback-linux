@@ -2,7 +2,7 @@
 
 | Guide | Contents |
 | --- | --- |
-| [Project overview](overview.md) | Reference hardware, Ubuntu Studio preparation, audio measurements, and AES67 test background. |
+| [Project overview](overview.md) | Tested USB paths, round-trip latency, reference hardware, and Ubuntu Studio preparation. |
 | [Command overview](commands.md) | Seven topics, help at each level, and compatibility with older commands. |
 | [Setup and operation](setup.md) | Installation, activation in REAPER, device profiles, and routing. |
 | [Headless appliance](appliance.md) | Automatic Plasma login, REAPER autostart, workstation settings, and application cleanup. |

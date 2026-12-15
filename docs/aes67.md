@@ -113,7 +113,7 @@ PTP and audio helpers remain foreground commands, not automatic services. Start 
 
 ## Latency budget and tuning
 
-The [USB measurement summary](overview.md#reported-results) includes measured UMC202HD bypass and active-plugin round-trip delays at 48 and 96 kHz. Lower AES67 latency is a theoretical tuning goal, not an established result. Validate the complete loop and compare measured bypass and active-plugin paths before claiming an improvement over USB.
+Measure the complete AES67 loop with processing bypassed and active before comparing it with the [USB results](overview.md#validation-status).
 
 The current backend is PipeWire AES67 with a JACK client interface for REAPER, not `aes67-linux-daemon` with a RAVENNA ALSA driver. The latter project's PulseAudio restrictions do not describe this backend. Keep `pipewire-pulse` available for desktop compatibility; it is not in the REAPER/JACK signal path.
 
@@ -129,8 +129,6 @@ At 48 kHz, graph blocks of 32/48/64/96 samples last 0.667/1/1.333/2 ms. Eight ch
 | Console insert/SRC path and plugin | Must be measured |
 
 These are not independent fixed delays. The receive setting is a network/buffer target; the transmit setting is a node latency target. Timestamp mode and graph scheduling affect how they combine. Do not claim a measured 1 ms insert or blindly sum all settings. See [PipeWire RTP source](https://docs.pipewire.org/page_module_rtp_source.html) and [RTP sink](https://docs.pipewire.org/page_module_rtp_sink.html).
-
-As an **illustrative budget only**, if receive and transmit contribute 3 ms each, processing one further 1 ms block, and the card return adds 1 ms, the subtotal is **8 ms before other console/plugin costs**. This is not a prediction: buffers/scheduling can overlap, and the card setting is not yet known. The initial 3 ms targets do not justify expecting lower latency than the measured USB paths.
 
 Start with 48 kHz, quantum 48, 3 ms targets, one bypassed mono path, and the console insert loop. Measure bypass and active processing separately using the external impulse-response setup. Record endpoints: a console digital-insert measurement is not directly comparable to an analog USB round trip unless the converter/console contributions match.
 
